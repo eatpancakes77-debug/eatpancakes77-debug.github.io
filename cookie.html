@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Cookie Clicker 🍪</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    body {
+      text-align: center;
+      font-family: sans-serif;
+    }
+    #cookie-btn {
+      font-size: 110px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.08s;
+      user-select: none;
+    }
+    #cookie-btn:active {
+      transform: scale(0.9);
+    }
+    .shop {
+      max-width: 340px;
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upgrade-btn {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .upgrade-btn:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cookie Clicker 🍪</h1>
+  <h2 id="score">Cookies: 0</h2>
+  <p id="cps">Cookies per second: 0</p>
+
+  <button id="cookie-btn" onclick="clickCookie()">🍪</button>
+
+  <div class="shop">
+    <h3>Upgrades</h3>
+    <button id="cursor-btn" class="upgrade-btn" onclick="buyUpgrade('cursor')">
+      👆 Auto-Cursor (+1/sec) — Cost: 15
+    </button>
+    <button id="grandma-btn" class="upgrade-btn" onclick="buyUpgrade('grandma')">
+      👵 Grandma (+5/sec) — Cost: 100
+    </button>
+    <button id="bakery-btn" class="upgrade-btn" onclick="buyUpgrade('bakery')">
+      🏭 Bakery (+25/sec) — Cost: 500
+    </button>
+  </div>
+
+  <br>
+  <a href="index.html" class="btn">Back to Home</a>
+
+  <script>
+    let cookies = Number(localStorage.getItem("cookies")) || 0;
+    let cursorCost = Number(localStorage.getItem("cursorCost")) || 15;
+    let grandmaCost = Number(localStorage.getItem("grandmaCost")) || 100;
+    let bakeryCost = Number(localStorage.getItem("bakeryCost")) || 500;
+    let cps = Number(localStorage.getItem("cps")) || 0;
+
+    function clickCookie() {
+      cookies += 1;
+      updateScreen();
+    }
+
+    function buyUpgrade(type) {
+      if (type === "cursor" && cookies >= cursorCost) {
+        cookies -= cursorCost;
+        cps += 1;
+        cursorCost = Math.round(cursorCost * 1.3);
+      } else if (type === "grandma" && cookies >= grandmaCost) {
+        cookies -= grandmaCost;
+        cps += 5;
+        grandmaCost = Math.round(grandmaCost * 1.3);
+      } else if (type === "bakery" && cookies >= bakeryCost) {
+        cookies -= bakeryCost;
+        cps += 25;
+        bakeryCost = Math.round(bakeryCost * 1.3);
+      }
+      updateScreen();
+    }
+
+    function updateScreen() {
+      document.getElementById("score").textContent = "Cookies: " + Math.floor(cookies);
+      document.getElementById("cps").textContent = "Cookies per second: " + cps;
+
+      const cursorBtn = document.getElementById("cursor-btn");
+      cursorBtn.textContent = "👆 Auto-Cursor (+1/sec) — Cost: " + cursorCost;
+      cursorBtn.disabled = cookies < cursorCost;
+
+      const grandmaBtn = document.getElementById("grandma-btn");
+      grandmaBtn.textContent = "👵 Grandma (+5/sec) — Cost: " + grandmaCost;
+      grandmaBtn.disabled = cookies < grandmaCost;
+
+      const bakeryBtn = document.getElementById("bakery-btn");
+      bakeryBtn.textContent = "🏭 Bakery (+25/sec) — Cost: " + bakeryCost;
+      bakeryBtn.disabled = cookies < bakeryCost;
+
+      localStorage.setItem("cookies", cookies);
+      localStorage.setItem("cursorCost", cursorCost);
+      localStorage.setItem("grandmaCost", grandmaCost);
+      localStorage.setItem("bakeryCost", bakeryCost);
+      localStorage.setItem("cps", cps);
+    }
+
+    setInterval(function() {
+      if (cps > 0) {
+        cookies += cps;
+        updateScreen();
+      }
+    }, 1000);
+
+    updateScreen();
+  </script>
+</body>
+</html>
