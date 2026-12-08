@@ -139,17 +139,27 @@
     }, 1000);
 
     updateScreen();
-        function resetGame() {
-        cookies = 0;
-        cursorCost = 15;
-        grandmaCost = 100;
-        bakeryCost = 500;
-        cps = 0;
-        localStorage.clear();
-        updateScreen();
-      }
-  
+            function askReset() {
+      document.getElementById("restart-btn").style.display = "none";
+      document.getElementById("confirm-box").style.display = "block";
+    }
+
+    function cancelReset() {
+      document.getElementById("confirm-box").style.display = "none";
+      document.getElementById("restart-btn").style.display = "inline-block";
+    }
+
+    function confirmReset() {
+      cookies = 0;
+      cursorCost = 15;
+      grandmaCost = 100;
+      bakeryCost = 500;
+      cps = 0;
+      localStorage.clear();
       updateScreen();
+      cancelReset();
+    }
+
     </script>
   </body>
 </html>
