@@ -8,5 +8,22 @@
       <input type="text" name="q" placeholder="Search Google..." required>
       <button type="submit">Search 🔍</button>
     </form>
+    <input type="text" id="site-search" onkeyup="searchPages()" placeholder="Search my pages...">
+    <ul id="page-list">
+      <li><a href="page2.html" class="btn">Go to Page 2</a></li>
+      <li><a href="game.html" class="btn">Go to Game Page</a></li>
+      <li><a href="video.html" class="btn">Go to Video Page</a></li>
+    </ul>
+    <script>
+    function searchPages() {
+      let input = document.getElementById("site-search").value.toLowerCase();
+      let items = document.querySelectorAll("#page-list li");
+    
+      items.forEach(item => {
+        let text = item.textContent.toLowerCase();
+        item.style.display = text.includes(input) ? "" : "none";
+      });
+    }
+    </script>
   </body>
 </html>
