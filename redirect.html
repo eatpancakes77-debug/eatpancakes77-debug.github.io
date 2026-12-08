@@ -7,7 +7,16 @@
     <p>You are leaving "eatpancakes77-debug.github.io".</p>
     <p>Are you sure you want to contiue</p>
     <br>
-    <a href="index.html" class="btn">Back</a>
-    <a href="https://wetlandgamesjack.github.io/games/games.html" class="btn">Continue</a>
+      <a id="continue-btn" href="index.html" class="btn">Yes, Continue</a>
+    <br>
+    <a href="index.html" class="btn">No, Go Back</a>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("to");
+      if (nextUrl) {
+        document.getElementById("continue-btn").href = nextUrl;
+      }
+    </script>
   </body>
 </html>
