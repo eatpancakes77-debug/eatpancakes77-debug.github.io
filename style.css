@@ -28,7 +28,7 @@ input[type="text"] {
 #back {
   padding: 10px 16px;
   font-size: 16px;
-  background-color: #007bff;
+  background-color: #DC3545;
   color: white;
   border: none;
   border-radius: 8px;
@@ -58,7 +58,7 @@ button[type="submit"]:hover {
 #search {
   padding: 10px 16px;
   font-size: 16px;
-  background-color: #007bff;
+  background-color: #28A745;
   color: white;
   border: none;
   border-radius: 8px;
