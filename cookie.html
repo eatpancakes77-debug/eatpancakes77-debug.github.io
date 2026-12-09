@@ -1,54 +1,60 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <meta charset="UTF-8">
-  <title>Cookie Clicker 🍪</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <style>
-    body {
-      text-align: center;
-      font-family: sans-serif;
-    }
-    #cookie-btn {
-      font-size: 110px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.08s;
-      user-select: none;
-    }
-    #cookie-btn:active {
-      transform: scale(0.9);
-    }
-    .shop {
-      max-width: 340px;
-      margin: 20px auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .upgrade-btn {
-      padding: 12px;
-      font-size: 16px;
-      font-weight: bold;
-      background-color: #28a745;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .upgrade-btn:disabled {
-      background-color: #999;
-      cursor: not-allowed;
-    }
-  </style>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MK89PSH5"></script>
+  <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MK89PSH5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
     </script>
-</head>
+    <meta charset="UTF-8">
+    <title>Cookie Clicker 🍪</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <style>
+      body {
+        text-align: center;
+        font-family: sans-serif;
+      }
+      #cookie-btn {
+        font-size: 110px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.08s;
+        user-select: none;
+      }
+      #cookie-btn:active {
+        transform: scale(0.9);
+      }
+      .shop {
+        max-width: 340px;
+        margin: 20px auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .upgrade-btn {
+        padding: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .upgrade-btn:disabled {
+        background-color: #999;
+        cursor: not-allowed;
+      }
+    </style>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MK89PSH5"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+      </script>
+  </head>
 <body>
   <h1>Cookie Clicker 🍪</h1>
   <h2 id="score">Cookies: 0</h2>
