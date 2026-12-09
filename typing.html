@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass the Bomb - 2P Typing Game</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    text-align: center;
+  }
+  .scoreboard {
+    display: flex;
+    gap: 50px;
+    margin-bottom: 30px;
+    font-size: 1.5rem;
+  }
+  .player-box {
+    padding: 15px 30px;
+    border-radius: 12px;
+    background: #1e1e1e;
+    border: 3px solid transparent;
+    transition: 0.2s;
+  }
+  .active-turn {
+    border-color: #ff4757;
+    box-shadow: 0 0 20px rgba(255, 71, 87, 0.4);
+  }
+  #bomb {
+    font-size: 5rem;
+    margin: 10px 0;
+    display: inline-block;
+  }
+  .ticking {
+    animation: pulse 0.4s infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+  }
+  #prompt-box {
+    font-size: 1.3rem;
+    margin: 15px 0;
+    color: #a4b0be;
+  }
+  #syllable {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #ffa502;
+    letter-spacing: 3px;
+    display: block;
+    margin-top: 5px;
+  }
+  input {
+    font-size: 1.8rem;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    text-align: center;
+    text-transform: uppercase;
+    width: 300px;
+    background: #2f3542;
+    color: #fff;
+  }
+  input:disabled {
+    opacity: 0.5;
+  }
+  #message {
+    height: 28px;
+    margin-top: 15px;
+    font-size: 1.1rem;
+    color: #ff6b81;
+  }
+  button {
+    margin-top: 20px;
+    padding: 12px 28px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    background: #2ed573;
+    color: #121212;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #7bed9f;
+  }
+</style>
+</head>
+<body>
+
+  <div class="scoreboard">
+    <div id="p1-box" class="player-box">
+      <strong>Player 1</strong>
+      <div id="p1-lives">❤️❤️❤️</div>
+    </div>
+    <div id="p2-box" class="player-box">
+      <strong>Player 2</strong>
+      <div id="p2-lives">❤️❤️❤️</div>
+    </div>
+  </div>
+
+  <div id="bomb">💣</div>
+
+  <div id="prompt-box">
+    Type a word containing:
+    <span id="syllable">---</span>
+  </div>
+
+  <input type="text" id="word-input" placeholder="Type & hit Enter" autocomplete="off" disabled>
+  <div id="message">Press Start to play!</div>
+  <button id="start-btn" onclick="startGame()">Start Game</button>
+
+<script>
+  const syllables = [
+    "TH", "ER", "ON", "AN", "RE", "HE", "IN", "ED", "ND", "HA",
+    "AT", "EN", "ES", "OF", "OR", "NT", "EA", "TI", "TO", "IT",
+    "ST", "IO", "LE", "IS", "OU", "AR", "AS", "DE", "RT", "VE",
+    "ING", "THE", "AND", "ION", "ENT", "FOR", "TIO", "TER", "EST", "ERS"
+  ];
+
+  let lives =;
+  let currentPlayer = 0; // 0 = Player 1, 1 = Player 2
+  let currentSyllable = "";
+  let usedWords = new Set();
+  let bombTimer = null;
+  let isPlaying = false;
+
+  const inputEl = document.getElementById("word-input");
+  const syllableEl = document.getElementById("syllable");
+  const messageEl = document.getElementById("message");
+  const bombEl = document.getElementById("bomb");
+  const startBtn = document.getElementById("start-btn");
+
+  function startGame() {
+    lives =;
+    currentPlayer = 0;
+    usedWords.clear();
+    isPlaying = true;
+    startBtn.style.display = "none";
+    inputEl.disabled = false;
+    updateUI();
+    startRound();
+  }
+
+  function startRound() {
+    bombEl.textContent = "💣";
+    bombEl.classList.add("ticking");
+    messageEl.textContent = `Player ${currentPlayer + 1}'s turn!`;
+    nextPrompt();
+    inputEl.value = "";
+    inputEl.focus();
+
+    // Random fuse between 8 and 20 seconds
+    const fuseTime = Math.floor(Math.random() * 12000) + 8000;
+    clearTimeout(bombTimer);
+    bombTimer = setTimeout(explodeBomb, fuseTime);
+  }
+
+  function nextPrompt() {
+    currentSyllable = syllables[Math.floor(Math.random() * syllables.length)];
+    syllableEl.textContent = currentSyllable;
+  }
+
+  function updateUI() {
+    document.getElementById("p1-lives").textContent = "❤️".repeat(lives[0]) || "💀";
+    document.getElementById("p2-lives").textContent = "❤️".repeat(lives[1]) || "💀";
+    document.getElementById("p1-box").classList.toggle("active-turn", currentPlayer === 0 && isPlaying);
+    document.getElementById("p2-box").classList.toggle("active-turn", currentPlayer === 1 && isPlaying);
+  }
+
+  inputEl.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && isPlaying) {
+      const word = inputEl.value.trim().toUpperCase();
+
+      if (word.length < 3) {
+        messageEl.textContent = "Word must be at least 3 letters!";
+      } else if (!word.includes(currentSyllable)) {
+        messageEl.textContent = `Word must contain "${currentSyllable}"!`;
+      } else if (usedWords.has(word)) {
+        messageEl.textContent = `"${word}" was already used!`;
+      } else if (!/^[A-Z]+$/.test(word)) {
+        messageEl.textContent = "Letters only!";
+      } else {
+        // Valid word: pass the bomb!
+        usedWords.add(word);
+        currentPlayer = currentPlayer === 0 ? 1 : 0;
+        inputEl.value = "";
+        messageEl.textContent = `Passed! Player ${currentPlayer + 1}'s turn!`;
+        nextPrompt();
+        updateUI();
+      }
+    }
+  });
+
+  function explodeBomb() {
+    bombEl.classList.remove("ticking");
+    bombEl.textContent = "💥";
+    lives[currentPlayer]--;
+    updateUI();
+
+    if (lives[currentPlayer] <= 0) {
+      isPlaying = false;
+      inputEl.disabled = true;
+      const winner = currentPlayer === 0 ? 2 : 1;
+      messageEl.textContent = `BOOM! Player ${winner} wins!`;
+      syllableEl.textContent = "GAME OVER";
+      startBtn.textContent = "Play Again";
+      startBtn.style.display = "inline-block";
+    } else {
+      messageEl.textContent = `BOOM! Player ${currentPlayer + 1} lost a life! Get ready...`;
+      inputEl.disabled = true;
+      setTimeout(() => {
+        if (isPlaying) {
+          inputEl.disabled = false;
+          startRound();
+        }
+      }, 2500);
+    }
+  }
+</script>
+
+</body>
+</html>
