@@ -129,7 +129,7 @@
   ];
 
   let lives =;
-  let currentPlayer = 0; // 0 = Player 1, 1 = Player 2
+  let currentPlayer = 0;
   let currentSyllable = "";
   let usedWords = new Set();
   let bombTimer = null;
@@ -160,7 +160,6 @@
     inputEl.value = "";
     inputEl.focus();
 
-    // Random fuse between 8 and 20 seconds
     const fuseTime = Math.floor(Math.random() * 12000) + 8000;
     clearTimeout(bombTimer);
     bombTimer = setTimeout(explodeBomb, fuseTime);
@@ -191,7 +190,6 @@
       } else if (!/^[A-Z]+$/.test(word)) {
         messageEl.textContent = "Letters only!";
       } else {
-        // Valid word: pass the bomb!
         usedWords.add(word);
         currentPlayer = currentPlayer === 0 ? 1 : 0;
         inputEl.value = "";
