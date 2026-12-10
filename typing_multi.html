@@ -52,9 +52,8 @@
   const $ = id => document.getElementById(id);
   const makeCode = () => Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
 
-  // Load PeerJS after page renders so the loading bar never freezes
   const sdk = document.createElement("script");
-  sdk.src = "https://jsdelivr.net";
+  sdk.src = "https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js";
   sdk.onload = () => {
     $("host-btn").textContent = "Host (P1)";
     $("host-btn").disabled = $("join-btn").disabled = false;
@@ -62,7 +61,7 @@
   };
   sdk.onerror = () => {
     $("host-btn").textContent = "Blocked";
-    $("msg").textContent = "Wi-Fi blocked jsDelivr CDN.";
+    $("msg").textContent = "Wi-Fi blocked unpkg.com!";
   };
   document.body.appendChild(sdk);
 
