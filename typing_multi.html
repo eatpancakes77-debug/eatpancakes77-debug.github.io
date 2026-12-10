@@ -14,8 +14,8 @@
   #bomb { font-size: 4rem; margin: 5px 0; }
   .tick { animation: pulse 0.4s infinite alternate; }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
-  #syllable { font-size: 2.3rem; font-weight: bold; color: #ffa502; letter-spacing: 3px; display: block; margin: 6px 0 12px; }
-  input { font-size: 1.3rem; padding: 10px; border-radius: 8px; border: none; text-align: center; text-transform: uppercase; width: 240px; background: #2f3542; color: #fff; }
+  #target-word { font-size: 2.2rem; font-weight: bold; color: #ffa502; letter-spacing: 2px; display: block; margin: 6px 0 12px; }
+  input { font-size: 1.3rem; padding: 10px; border-radius: 8px; border: none; text-align: center; text-transform: uppercase; width: 260px; background: #2f3542; color: #fff; }
   input:disabled { opacity: 0.4; }
   #msg { min-height: 26px; margin-top: 12px; color: #ff6b81; font-size: 1.05rem; }
   button { padding: 10px 18px; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; background: #2ed573; color: #121212; cursor: pointer; }
@@ -41,14 +41,23 @@
 </div>
 
 <div id="bomb">💣</div>
-<div>Type a word with: <span id="syllable">---</span></div>
-<input id="word-input" placeholder="Type & hit Enter" autocomplete="off" disabled>
+<div>Type the full word: <span id="target-word">---</span></div>
+<input id="word-input" placeholder="Type word & hit Enter" autocomplete="off" disabled>
 <div id="msg">Loading multiplayer library...</div>
 <button id="start-btn" style="display:none; margin-top:12px;">Start Match</button>
 
 <script>
-  const syllables = ["TH","ER","ON","AN","RE","HE","IN","ED","ND","HA","AT","EN","ES","OF","OR","NT","EA","TI","TO","IT","ST","IO","LE","IS","OU","AR","AS","DE","RT","VE","ING","THE","AND","ION","ENT","FOR","TIO","TER","EST","ERS"];
-  let peer, conn, role = 0, p1 = 3, p2 = 3, turn = 1, syl = "", used = new Set(), timer = null, joinTimeout = null, playing = false;
+  const words = [
+    "APPLE","BANANA","PLANET","ROCKET","GUITAR","DRAGON","CASTLE","BRIDGE","JUNGLE","ISLAND",
+    "MONKEY","TIGER","DOLPHIN","PENGUIN","GIRAFFE","ELEPHANT","CHEETAH","HAMSTER","OCTOPUS","TURTLE",
+    "THUNDER","LIGHTNING","VOLCANO","TORNADO","RAINBOW","GLACIER","MOUNTAIN","DESERT","CANYON","OCEAN",
+    "COMPUTER","KEYBOARD","INTERNET","BATTERY","DIAMOND","CRYSTAL","TREASURE","COMPASS","LANTERN","ANCHOR",
+    "BASKETBALL","FOOTBALL","BASEBALL","SWIMMING","SKATEBOARD","BICYCLE","CHAMPION","STADIUM","TROPHY","VICTORY",
+    "PANCAKE","SANDWICH","POPCORN","CHOCOLATE","STRAWBERRY","WATERMELON","PINEAPPLE","SPAGHETTI","BURRITO","PRETZEL",
+    "ADVENTURE","MYSTERY","UNIVERSE","GALAXY","ASTEROID","SPACESHIP","GRAVITY","ECLIPSE","HORIZON","PHANTOM"
+  ];
+
+  let peer, conn, role = 0, p1 = 3, p2 = 3, turn = 1, target = "", used = new Set(), timer = null, joinTimeout = null, playing = false;
   const $ = id => document.getElementById(id);
   const makeCode = () => Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
 
@@ -64,6 +73,14 @@
     $("msg").textContent = "Wi-Fi blocked unpkg.com!";
   };
   document.body.appendChild(sdk);
+
+  function pickWord() {
+    if (used.size >= words.length) used.clear();
+    let w;
+    do { w = words[Math.floor(Math.random() * words.length)]; } while (used.has(w));
+    used.add(w);
+    return w;
+  }
 
   function resetLobby(errText) {
     clearTimeout(joinTimeout);
@@ -116,8 +133,8 @@
         $("msg").textContent = "Player 2 connected!";
         $("start-btn").style.display = "inline-block";
       } else if (d.t === "SYNC") {
-        ({p1, p2, turn, syl, playing} = d);
-        $("syllable").textContent = syl; $("msg").textContent = d.msg;
+        ({p1, p2, turn, target, playing} = d);
+        $("target-word").textContent = target; $("msg").textContent = d.msg;
         $("bomb").textContent = d.b === "boom" ? "💥" : "💣";
         $("bomb").classList.toggle("tick", d.b === "tick");
         render();
@@ -125,7 +142,7 @@
     });
   }
 
-  function sync(msg, b) { if (conn && conn.open) conn.send({t: "SYNC", p1, p2, turn, syl, playing, msg, b}); }
+  function sync(msg, b) { if (conn && conn.open) conn.send({t: "SYNC", p1, p2, turn, target, playing, msg, b}); }
 
   $("start-btn").onclick = () => {
     if (role !== 1) return;
@@ -135,8 +152,8 @@
   };
 
   function nextRound() {
-    syl = syllables[Math.floor(Math.random() * syllables.length)];
-    $("syllable").textContent = syl; $("bomb").textContent = "💣"; $("bomb").classList.add("tick");
+    target = pickWord();
+    $("target-word").textContent = target; $("bomb").textContent = "💣"; $("bomb").classList.add("tick");
     const msg = `Player ${turn}'s turn!`; $("msg").textContent = msg;
     render(); sync(msg, "tick");
     clearTimeout(timer);
@@ -163,12 +180,17 @@
 
   function checkWord(w, p) {
     if (!playing || turn !== p) return;
-    let err = w.length < 3 ? "At least 3 letters!" : !w.includes(syl) ? `Must include "${syl}"!` : used.has(w) ? `"${w}" already used!` : !/^[A-Z]+$/.test(w) ? "Letters only!" : "";
-    if (err) { $("msg").textContent = err; sync(err, "tick"); return; }
-    used.add(w); turn = turn === 1 ? 2 : 1;
-    syl = syllables[Math.floor(Math.random() * syllables.length)];
-    $("syllable").textContent = syl;
-    const msg = `Passed! Player ${turn}'s turn!`; $("msg").textContent = msg;
+    if (w !== target) {
+      const err = `Wrong! Type "${target}"!`;
+      $("msg").textContent = err;
+      sync(err, "tick");
+      return;
+    }
+    turn = turn === 1 ? 2 : 1;
+    target = pickWord();
+    $("target-word").textContent = target;
+    const msg = `Passed! Player ${turn}'s turn!`;
+    $("msg").textContent = msg;
     render(); sync(msg, "tick");
   }
 
@@ -176,7 +198,7 @@
     $("bomb").classList.remove("tick"); $("bomb").textContent = "💥";
     if (turn === 1) p1--; else p2--;
     if (p1 <= 0 || p2 <= 0) {
-      playing = false; syl = "GAME OVER"; $("syllable").textContent = syl;
+      playing = false; target = "GAME OVER"; $("target-word").textContent = target;
       const msg = `BOOM! Player ${p1 <= 0 ? 2 : 1} wins!`; $("msg").textContent = msg;
       render(); sync(msg, "boom");
       if (role === 1) { $("start-btn").textContent = "Play Again"; $("start-btn").style.display = "inline-block"; }
