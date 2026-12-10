@@ -79,11 +79,7 @@
     peer = new Peer("bomb-" + code, peerConfig);
     peer.on("open", () => { $("code-out").textContent = "Code: " + code; $("msg").textContent = "Waiting for Player 2..."; });
     peer.on("error", err => resetLobby("Host error: " + err.type));
-    peer.on("connection", c => {
-      conn = c;
-      $("msg").textContent = "Player 2 connecting...";
-      bindConn();
-    });
+    peer.on("connection", c => { conn = c; bindConn(); $("msg").textContent = "Player 2 joined!"; $("start-btn").style.display = "inline-block"; });
   };
 
   $("join-btn").onclick = () => {
@@ -97,7 +93,7 @@
       conn = peer.connect("bomb-" + code, { reliable: true });
       bindConn();
       joinTimeout = setTimeout(() => {
-        if (!conn || !conn.open) resetLobby("Blocked by Wi-Fi firewall (WebRTC timed out).");
+        if (!conn || !conn.open) resetLobby("Timed out! Wi-Fi may be blocking P2P connections.");
       }, 8000);
     });
     peer.on("error", err => resetLobby("Join error: " + err.type));
@@ -106,17 +102,11 @@
   function bindConn() {
     conn.on("open", () => {
       clearTimeout(joinTimeout);
-      if (role === 2) {
-        $("msg").textContent = "Connected! Waiting for Host...";
-        conn.send({ t: "HELLO" });
-      }
+      if (role === 2) $("msg").textContent = "Connected! Waiting for Host...";
     });
     conn.on("close", () => resetLobby("Disconnected from other tablet."));
     conn.on("data", d => {
-      if (d.t === "HELLO" && role === 1) {
-        $("msg").textContent = "Player 2 connected!";
-        $("start-btn").style.display = "inline-block";
-      } else if (d.t === "SYNC") {
+      if (d.t === "SYNC") {
         ({p1, p2, turn, syl, playing} = d);
         $("syllable").textContent = syl; $("msg").textContent = d.msg;
         $("bomb").textContent = d.b === "boom" ? "💥" : "💣";
