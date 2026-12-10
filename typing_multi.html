@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pass the Bomb - 2 Tablets</title>
-<script src="https://unpkg.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
   body { font-family: system-ui, sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 15px; text-align: center; }
   .box { background: #1e1e1e; padding: 16px; border-radius: 12px; margin-bottom: 16px; width: 100%; max-width: 340px; }
@@ -54,26 +54,37 @@
   const $ = id => document.getElementById(id);
   const makeCode = () => Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
 
+  function resetLobby(errText) {
+    $("msg").textContent = errText;
+    $("code-out").textContent = "";
+    $("host-btn").disabled = $("join-btn").disabled = false;
+  }
+
   $("host-btn").onclick = () => {
+    if (typeof Peer === "undefined") return resetLobby("Error: PeerJS script blocked by Wi-Fi!");
     const code = makeCode();
     role = 1; $("host-btn").disabled = $("join-btn").disabled = true;
     $("code-out").textContent = "Creating...";
     peer = new Peer("bomb-" + code);
     peer.on("open", () => { $("code-out").textContent = "Code: " + code; $("msg").textContent = "Waiting for Player 2..."; });
+    peer.on("error", err => resetLobby("Connection error: " + err.type));
     peer.on("connection", c => { conn = c; bindConn(); $("msg").textContent = "Player 2 joined!"; $("start-btn").style.display = "inline-block"; });
   };
 
   $("join-btn").onclick = () => {
+    if (typeof Peer === "undefined") return resetLobby("Error: PeerJS script blocked by Wi-Fi!");
     const code = $("join-code").value.trim().toUpperCase();
     if (!code) return;
     role = 2; $("host-btn").disabled = $("join-btn").disabled = true;
     $("msg").textContent = "Connecting...";
     peer = new Peer();
     peer.on("open", () => { conn = peer.connect("bomb-" + code); bindConn(); });
+    peer.on("error", err => resetLobby("Connection error: " + err.type));
   };
 
   function bindConn() {
     conn.on("open", () => { if (role === 2) $("msg").textContent = "Connected! Waiting for Host..."; });
+    conn.on("close", () => resetLobby("Disconnected from other tablet."));
     conn.on("data", d => {
       if (d.t === "SYNC") {
         ({p1, p2, turn, syl, playing} = d);
