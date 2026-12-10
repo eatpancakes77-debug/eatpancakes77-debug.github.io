@@ -3,229 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pass the Bomb - 2P Typing Game</title>
+<title>Pass the Bomb - 2 Tablets</title>
+<script src="https://unpkg.com"></script>
 <style>
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background-color: #121212;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    margin: 0;
-    text-align: center;
-  }
-  .scoreboard {
-    display: flex;
-    gap: 50px;
-    margin-bottom: 30px;
-    font-size: 1.5rem;
-  }
-  .player-box {
-    padding: 15px 30px;
-    border-radius: 12px;
-    background: #1e1e1e;
-    border: 3px solid transparent;
-    transition: 0.2s;
-  }
-  .active-turn {
-    border-color: #ff4757;
-    box-shadow: 0 0 20px rgba(255, 71, 87, 0.4);
-  }
-  #bomb {
-    font-size: 5rem;
-    margin: 10px 0;
-    display: inline-block;
-  }
-  .ticking {
-    animation: pulse 0.4s infinite alternate;
-  }
-  @keyframes pulse {
-    from { transform: scale(1); }
-    to { transform: scale(1.15); }
-  }
-  #prompt-box {
-    font-size: 1.3rem;
-    margin: 15px 0;
-    color: #a4b0be;
-  }
-  #syllable {
-    font-size: 2.5rem;
-    font-weight: bold;
-    color: #ffa502;
-    letter-spacing: 3px;
-    display: block;
-    margin-top: 5px;
-  }
-  input {
-    font-size: 1.8rem;
-    padding: 12px 20px;
-    border-radius: 8px;
-    border: none;
-    outline: none;
-    text-align: center;
-    text-transform: uppercase;
-    width: 300px;
-    background: #2f3542;
-    color: #fff;
-  }
-  input:disabled {
-    opacity: 0.5;
-  }
-  #message {
-    height: 28px;
-    margin-top: 15px;
-    font-size: 1.1rem;
-    color: #ff6b81;
-  }
-  button {
-    margin-top: 20px;
-    padding: 12px 28px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    background: #2ed573;
-    color: #121212;
-    cursor: pointer;
-  }
-  button:hover {
-    background: #7bed9f;
-  }
+  body { font-family: system-ui, sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 15px; text-align: center; }
+  .box { background: #1e1e1e; padding: 16px; border-radius: 12px; margin-bottom: 16px; width: 100%; max-width: 340px; }
+  .row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .scores { display: flex; gap: 16px; margin-bottom: 16px; font-size: 1.2rem; }
+  .p-card { padding: 10px 20px; border-radius: 10px; background: #1e1e1e; border: 3px solid transparent; }
+  .turn { border-color: #ff4757; box-shadow: 0 0 16px rgba(255,71,87,0.4); }
+  #bomb { font-size: 4rem; margin: 5px 0; }
+  .tick { animation: pulse 0.4s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+  #syllable { font-size: 2.3rem; font-weight: bold; color: #ffa502; letter-spacing: 3px; display: block; margin: 6px 0 12px; }
+  input { font-size: 1.3rem; padding: 10px; border-radius: 8px; border: none; text-align: center; text-transform: uppercase; width: 240px; background: #2f3542; color: #fff; }
+  input:disabled { opacity: 0.4; }
+  #msg { min-height: 26px; margin-top: 12px; color: #ff6b81; font-size: 1.05rem; }
+  button { padding: 10px 18px; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; background: #2ed573; color: #121212; cursor: pointer; }
+  button:disabled { opacity: 0.4; }
+  #code-out { font-size: 1.3rem; font-weight: bold; color: #7bed9f; margin-top: 8px; }
 </style>
 </head>
 <body>
 
-  <div class="scoreboard">
-    <div id="p1-box" class="player-box">
-      <strong>Player 1</strong>
-      <div id="p1-lives">❤️❤️❤️</div>
-    </div>
-    <div id="p2-box" class="player-box">
-      <strong>Player 2</strong>
-      <div id="p2-lives">❤️❤️❤️</div>
-    </div>
+<div class="box">
+  <strong>2-Tablet Multiplayer</strong>
+  <div class="row"><button id="host-btn">Host (P1)</button></div>
+  <div id="code-out"></div>
+  <div class="row">
+    <input id="join-code" placeholder="CODE" style="width:120px;">
+    <button id="join-btn">Join (P2)</button>
   </div>
+</div>
 
-  <div id="bomb">💣</div>
+<div class="scores">
+  <div id="p1-box" class="p-card"><strong>Player 1</strong><div id="p1-lives">❤️❤️❤️</div></div>
+  <div id="p2-box" class="p-card"><strong>Player 2</strong><div id="p2-lives">❤️❤️❤️</div></div>
+</div>
 
-  <div id="prompt-box">
-    Type a word containing:
-    <span id="syllable">---</span>
-  </div>
-
-  <input type="text" id="word-input" placeholder="Type & hit Enter" autocomplete="off" disabled>
-  <div id="message">Press Start to play!</div>
-  <button id="start-btn" onclick="startGame()">Start Game</button>
+<div id="bomb">💣</div>
+<div>Type a word with: <span id="syllable">---</span></div>
+<input id="word-input" placeholder="Type & hit Enter" autocomplete="off" disabled>
+<div id="msg">Host or join a room to begin!</div>
+<button id="start-btn" style="display:none; margin-top:12px;">Start Match</button>
 
 <script>
-  const syllables = [
-    "TH", "ER", "ON", "AN", "RE", "HE", "IN", "ED", "ND", "HA",
-    "AT", "EN", "ES", "OF", "OR", "NT", "EA", "TI", "TO", "IT",
-    "ST", "IO", "LE", "IS", "OU", "AR", "AS", "DE", "RT", "VE",
-    "ING", "THE", "AND", "ION", "ENT", "FOR", "TIO", "TER", "EST", "ERS"
-  ];
+  const syllables = ["TH","ER","ON","AN","RE","HE","IN","ED","ND","HA","AT","EN","ES","OF","OR","NT","EA","TI","TO","IT","ST","IO","LE","IS","OU","AR","AS","DE","RT","VE","ING","THE","AND","ION","ENT","FOR","TIO","TER","EST","ERS"];
+  let peer, conn, role = 0, p1 = 3, p2 = 3, turn = 1, syl = "", used = new Set(), timer = null, playing = false;
 
-  let lives =;
-  let currentPlayer = 0;
-  let currentSyllable = "";
-  let usedWords = new Set();
-  let bombTimer = null;
-  let isPlaying = false;
+  const $ = id => document.getElementById(id);
+  const makeCode = () => Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
 
-  const inputEl = document.getElementById("word-input");
-  const syllableEl = document.getElementById("syllable");
-  const messageEl = document.getElementById("message");
-  const bombEl = document.getElementById("bomb");
-  const startBtn = document.getElementById("start-btn");
+  $("host-btn").onclick = () => {
+    const code = makeCode();
+    role = 1; $("host-btn").disabled = $("join-btn").disabled = true;
+    $("code-out").textContent = "Creating...";
+    peer = new Peer("bomb-" + code);
+    peer.on("open", () => { $("code-out").textContent = "Code: " + code; $("msg").textContent = "Waiting for Player 2..."; });
+    peer.on("connection", c => { conn = c; bindConn(); $("msg").textContent = "Player 2 joined!"; $("start-btn").style.display = "inline-block"; });
+  };
 
-  function startGame() {
-    lives =;
-    currentPlayer = 0;
-    usedWords.clear();
-    isPlaying = true;
-    startBtn.style.display = "none";
-    inputEl.disabled = false;
-    updateUI();
-    startRound();
+  $("join-btn").onclick = () => {
+    const code = $("join-code").value.trim().toUpperCase();
+    if (!code) return;
+    role = 2; $("host-btn").disabled = $("join-btn").disabled = true;
+    $("msg").textContent = "Connecting...";
+    peer = new Peer();
+    peer.on("open", () => { conn = peer.connect("bomb-" + code); bindConn(); });
+  };
+
+  function bindConn() {
+    conn.on("open", () => { if (role === 2) $("msg").textContent = "Connected! Waiting for Host..."; });
+    conn.on("data", d => {
+      if (d.t === "SYNC") {
+        ({p1, p2, turn, syl, playing} = d);
+        $("syllable").textContent = syl; $("msg").textContent = d.msg;
+        $("bomb").textContent = d.b === "boom" ? "💥" : "💣";
+        $("bomb").classList.toggle("tick", d.b === "tick");
+        render();
+      } else if (d.t === "WORD" && role === 1) checkWord(d.w, 2);
+    });
   }
 
-  function startRound() {
-    bombEl.textContent = "💣";
-    bombEl.classList.add("ticking");
-    messageEl.textContent = `Player ${currentPlayer + 1}'s turn!`;
-    nextPrompt();
-    inputEl.value = "";
-    inputEl.focus();
+  function sync(msg, b) { if (conn && conn.open) conn.send({t: "SYNC", p1, p2, turn, syl, playing, msg, b}); }
 
-    const fuseTime = Math.floor(Math.random() * 12000) + 8000;
-    clearTimeout(bombTimer);
-    bombTimer = setTimeout(explodeBomb, fuseTime);
+  $("start-btn").onclick = () => {
+    if (role !== 1) return;
+    p1 = p2 = 3; turn = 1; used.clear(); playing = true;
+    $("start-btn").style.display = "none";
+    nextRound();
+  };
+
+  function nextRound() {
+    syl = syllables[Math.floor(Math.random() * syllables.length)];
+    $("syllable").textContent = syl; $("bomb").textContent = "💣"; $("bomb").classList.add("tick");
+    const msg = `Player ${turn}'s turn!`; $("msg").textContent = msg;
+    render(); sync(msg, "tick");
+    clearTimeout(timer);
+    timer = setTimeout(boom, Math.floor(Math.random() * 12000) + 8000);
   }
 
-  function nextPrompt() {
-    currentSyllable = syllables[Math.floor(Math.random() * syllables.length)];
-    syllableEl.textContent = currentSyllable;
+  function render() {
+    $("p1-lives").textContent = "❤️".repeat(p1) || "💀";
+    $("p2-lives").textContent = "❤️".repeat(p2) || "💀";
+    $("p1-box").classList.toggle("turn", turn === 1 && playing);
+    $("p2-box").classList.toggle("turn", turn === 2 && playing);
+    const myTurn = playing && turn === role;
+    $("word-input").disabled = !myTurn;
+    if (myTurn) { $("word-input").value = ""; $("word-input").focus(); }
   }
 
-  function updateUI() {
-    document.getElementById("p1-lives").textContent = "❤️".repeat(lives[0]) || "💀";
-    document.getElementById("p2-lives").textContent = "❤️".repeat(lives[1]) || "💀";
-    document.getElementById("p1-box").classList.toggle("active-turn", currentPlayer === 0 && isPlaying);
-    document.getElementById("p2-box").classList.toggle("active-turn", currentPlayer === 1 && isPlaying);
-  }
-
-  inputEl.addEventListener("keydown", function(e) {
-    if (e.key === "Enter" && isPlaying) {
-      const word = inputEl.value.trim().toUpperCase();
-
-      if (word.length < 3) {
-        messageEl.textContent = "Word must be at least 3 letters!";
-      } else if (!word.includes(currentSyllable)) {
-        messageEl.textContent = `Word must contain "${currentSyllable}"!`;
-      } else if (usedWords.has(word)) {
-        messageEl.textContent = `"${word}" was already used!`;
-      } else if (!/^[A-Z]+$/.test(word)) {
-        messageEl.textContent = "Letters only!";
-      } else {
-        usedWords.add(word);
-        currentPlayer = currentPlayer === 0 ? 1 : 0;
-        inputEl.value = "";
-        messageEl.textContent = `Passed! Player ${currentPlayer + 1}'s turn!`;
-        nextPrompt();
-        updateUI();
-      }
+  $("word-input").onkeydown = e => {
+    if (e.key === "Enter" && playing && turn === role) {
+      const w = $("word-input").value.trim().toUpperCase();
+      if (role === 1) checkWord(w, 1);
+      else if (conn && conn.open) { conn.send({t: "WORD", w}); $("word-input").value = ""; }
     }
-  });
+  };
 
-  function explodeBomb() {
-    bombEl.classList.remove("ticking");
-    bombEl.textContent = "💥";
-    lives[currentPlayer]--;
-    updateUI();
+  function checkWord(w, p) {
+    if (!playing || turn !== p) return;
+    let err = w.length < 3 ? "At least 3 letters!" : !w.includes(syl) ? `Must include "${syl}"!` : used.has(w) ? `"${w}" already used!` : !/^[A-Z]+$/.test(w) ? "Letters only!" : "";
+    if (err) { $("msg").textContent = err; sync(err, "tick"); return; }
+    used.add(w); turn = turn === 1 ? 2 : 1;
+    syl = syllables[Math.floor(Math.random() * syllables.length)];
+    $("syllable").textContent = syl;
+    const msg = `Passed! Player ${turn}'s turn!`; $("msg").textContent = msg;
+    render(); sync(msg, "tick");
+  }
 
-    if (lives[currentPlayer] <= 0) {
-      isPlaying = false;
-      inputEl.disabled = true;
-      const winner = currentPlayer === 0 ? 2 : 1;
-      messageEl.textContent = `BOOM! Player ${winner} wins!`;
-      syllableEl.textContent = "GAME OVER";
-      startBtn.textContent = "Play Again";
-      startBtn.style.display = "inline-block";
+  function boom() {
+    $("bomb").classList.remove("tick"); $("bomb").textContent = "💥";
+    if (turn === 1) p1--; else p2--;
+    if (p1 <= 0 || p2 <= 0) {
+      playing = false; syl = "GAME OVER"; $("syllable").textContent = syl;
+      const msg = `BOOM! Player ${p1 <= 0 ? 2 : 1} wins!`; $("msg").textContent = msg;
+      render(); sync(msg, "boom");
+      if (role === 1) { $("start-btn").textContent = "Play Again"; $("start-btn").style.display = "inline-block"; }
     } else {
-      messageEl.textContent = `BOOM! Player ${currentPlayer + 1} lost a life! Get ready...`;
-      inputEl.disabled = true;
-      setTimeout(() => {
-        if (isPlaying) {
-          inputEl.disabled = false;
-          startRound();
-        }
-      }, 2500);
+      const msg = `BOOM! Player ${turn} lost a life!`; $("msg").textContent = msg;
+      $("word-input").disabled = true; render(); sync(msg, "boom");
+      setTimeout(() => { if (playing) nextRound(); }, 2500);
     }
   }
 </script>
-
 </body>
 </html>
