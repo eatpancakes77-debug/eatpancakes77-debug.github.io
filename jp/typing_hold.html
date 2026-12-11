@@ -149,6 +149,11 @@
 
     startBtn.addEventListener("click", startGame);
   </script>
+  <script src="https://unpkg.com/wanakana"></script>
+  <script>
+    const input = document.getElementById("word-input");
+    wanakana.bind(input, { IMEMode: "toHiragana" });
+  </script>
 
 </body>
 </html>
