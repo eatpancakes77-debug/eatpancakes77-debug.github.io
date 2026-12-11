@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高速タイピング</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1e1e2e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .game-box {
+      background: #2a2a40;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: #a6accd;
+    }
+    #word-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 20px 0;
+      color: #89ddff;
+      min-height: 50px;
+    }
+    input {
+      width: 80%;
+      padding: 12px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+      outline: none;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: #82aaff;
+      color: #1e1e2e;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #a6c1ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-box">
+    <h1>高速タイピング</h1>
+    <div class="stats">
+      <span>Time: <strong id="time">30</strong>s</span>
+      <span>Score: <strong id="score">0</strong></span>
+    </div>
+    <div id="word-display">スタートを押す</div>
+    <input type="text" id="word-input" placeholder="ここに入力..." disabled autocomplete="off">
+    <br>
+    <button id="start-btn">ゲーム開始</button>
+  </div>
+
+  <script>
+    const words = [
+      "うつ", "ばら", "ゆううつ", "れもん", "あいまい", "ちゅうちょ", "そご", "せつな", "かいこう", "かっとう", "ほうふつ", "あつれき", "じゅうりん", "ひんしゅく", "ちみもうりょう", 
+      "むじゅん", "はあく", "だきょう", "がいねん", "あっとう", "けんちょ", "ふへん", "ちゅうしょう", "りんり", "へんけん", "こんきょ", "ふんいき", "ごい", "てってい", "けいこう", 
+      "けいけん", "じょうきょう", "かんけい", "いけん", "りゆう", "じゅんび", "れんらく", "ふくざつ", "どりょく", "ひょうげん", "へんか", "かくにん", "かいけつ", "せつめい", "えいきょう"
+    ];
+
+    const wordDisplay = document.getElementById("word-display");
+    const wordInput = document.getElementById("word-input");
+    const timeDisplay = document.getElementById("time");
+    const scoreDisplay = document.getElementById("score");
+    const startBtn = document.getElementById("start-btn");
+
+    let score = 0;
+    let timeLeft = 30;
+    let currentWord = "";
+    let timerInterval = null;
+
+    function getRandomWord() {
+      const randomIndex = Math.floor(Math.random() * words.length);
+      return words[randomIndex];
+    }
+
+    function showNewWord() {
+      currentWord = getRandomWord();
+      wordDisplay.textContent = currentWord;
+    }
+
+    function startGame() {
+      clearInterval(timerInterval);
+      score = 0;
+      timeLeft = 30;
+      scoreDisplay.textContent = score;
+      timeDisplay.textContent = timeLeft;
+
+      wordInput.disabled = false;
+      wordInput.value = "";
+      wordInput.focus();
+      startBtn.textContent = "ゲームを再開する";
+
+      showNewWord();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timeDisplay.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      wordInput.disabled = true;
+      wordDisplay.textContent = "時間切れ！スコア： " + score;
+      startBtn.textContent = "もう一度プレイする";
+    }
+
+    wordInput.addEventListener("input", () => {
+      if (wordInput.value.trim().toLowerCase() === currentWord) {
+        score++;
+        scoreDisplay.textContent = score;
+        wordInput.value = "";
+        showNewWord();
+      }
+    });
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+
+</body>
+</html>
