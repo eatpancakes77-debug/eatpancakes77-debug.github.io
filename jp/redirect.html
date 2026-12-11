@@ -1,0 +1,22 @@
+<html>
+  <head>
+    <title>停止</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>⚠️「eatpancakes77-debug.github.io」から離れようとしています。".</h1>
+    <h1>本当に続けますか？</h1>
+    <br>
+    <a id="continue-btn" href="index.html" class="btn">はい、続行します</a>
+    <br>
+    <a id=back href="game_list.html">いいえ、戻る</a>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("to");
+      if (nextUrl) {
+        document.getElementById("continue-btn").href = nextUrl;
+      }
+    </script>
+  </body>
+</html>
