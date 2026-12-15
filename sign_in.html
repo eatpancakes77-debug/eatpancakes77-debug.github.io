@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up / Sign In</title>
+  <script src="https://google.com" async defer></script>
+</head>
+<body>
+
+  <h2>Create an Account or Sign In</h2>
+
+  
+  <div id="g_id_onload"
+       data-client_id="YOUR_GOOGLE_CLIENT_ID"
+       data-callback="handleCredentialResponse"
+       data-auto_prompt="false">
+  </div>
+
+  <!-- Sign-Up / Sign-In Button -->
+  <div class="g_id_signin"
+       data-type="standard"
+       data-size="large"
+       data-theme="outline"
+       data-text="signup_with"
+       data-shape="rectangular"
+       data-logo_alignment="left">
+  </div>
+
+  <p id="user-info"></p>
+
+  <script>
+    function handleCredentialResponse(response) {
+      // Decode the JWT token returned by Google
+      const payload = JSON.parse(atob(response.credential.split('.')[1]));
+      
+      // Save user info in the browser so they stay logged in across your pages
+      localStorage.setItem("user_name", payload.name);
+      localStorage.setItem("user_email", payload.email);
+      localStorage.setItem("user_pic", payload.picture);
+
+      document.getElementById("user-info").innerText = "Welcome, " + payload.name + "!";
+    }
+  </script>
+
+</body>
+</html>
