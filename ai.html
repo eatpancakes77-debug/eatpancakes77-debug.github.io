@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Browser AI</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; max-width: 700px; margin: 20px auto; padding: 0 16px; background: #111; color: #eee; }
+    #chat { border: 1px solid #333; border-radius: 10px; padding: 14px; height: 55vh; overflow-y: auto; margin-bottom: 12px; background: #1a1a1a; }
+    .msg { margin: 8px 0; line-height: 1.4; white-space: pre-wrap; }
+    .user { color: #6cb6ff; font-weight: 600; }
+    .ai { color: #d2f8d2; }
+    #status { font-size: 0.9em; color: #aaa; margin-bottom: 10px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; font-size: 16px; }
+    button { padding: 10px 16px; border-radius: 8px; border: none; background: #2ea043; color: #fff; font-weight: 600; font-size: 16px; }
+    button:disabled { background: #555; }
+  </style>
+</head>
+<body>
+  <h2>My Local AI</h2>
+  <div id="status">Tap "Load AI" to download the model to your browser cache (~350 MB).</div>
+  <button id="loadBtn">Load AI</button>
+  <div id="chat"></div>
+  <form id="form">
+    <input id="input" placeholder="Ask something..." disabled />
+    <button id="sendBtn" type="submit" disabled>Send</button>
+  </form>
+
+  <script type="module">
+    import { pipeline } from "https://jsdelivr.net";
+
+    const statusEl = document.getElementById("status");
+    const chatEl = document.getElementById("chat");
+    const loadBtn = document.getElementById("loadBtn");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    let generator = null;
+    const messages = [{ role: "system", content: "You are a helpful, concise assistant." }];
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = (role === "user" ? "You: " : "AI: ") + text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    loadBtn.onclick = async () => {
+      loadBtn.disabled = true;
+      statusEl.textContent = "Downloading model... please wait (first time only).";
+      try {
+        generator = await pipeline("text-generation", "onnx-community/Qwen2.5-0.5B-Instruct", {
+          dtype: "q4",
+          device: "webgpu"
+        });
+        statusEl.textContent = "Ready! Running locally on your iPad.";
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+      } catch (e) {
+        statusEl.textContent = "Error: " + e.message;
+        loadBtn.disabled = false;
+      }
+    };
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text || !generator) return;
+      inputEl.value = "";
+      addMsg("user", text);
+      messages.push({ role: "user", content: text });
+      sendBtn.disabled = true;
+      statusEl.textContent = "Thinking...";
+
+      const out = await generator(messages, { max_new_tokens: 256 });
+      const reply = out[0].generated_text.at(-1).content;
+      messages.push({ role: "assistant", content: reply });
+      addMsg("ai", reply);
+      statusEl.textContent = "Ready!";
+      sendBtn.disabled = false;
+    };
+  </script>
+</body>
+</html>
