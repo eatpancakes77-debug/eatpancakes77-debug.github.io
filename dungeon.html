@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <title>Dungeon Crawler</title>
-  <link rel="stylesheet" href="https://pyscript.net">
-  <script type="module" src="https://pyscript.net"></script>
+  <script>
+    const base = "https://pyscript.net/releases/2024.11.1/";
+    
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = base + "core.css";
+    document.head.appendChild(css);
+
+    const js = document.createElement("script");
+    js.type = "module";
+    js.src = base + "core.js";
+    document.head.appendChild(js);
+  </script>
 </head>
 <body>
 
